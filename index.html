@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منوی کارتونی کافه با سبد خرید نرم</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap');
+
+* {margin:0; padding:0; box-sizing:border-box;}
+body{
+  font-family:'Vazirmatn',sans-serif;
+  background:linear-gradient(135deg,#ffb347,#ffcc33,#ff66b2,#6ec1ff);
+  background-size:400% 400%;
+  animation:gradientMove 10s ease infinite;
+  color:#fff;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:20px;
+}
+
+@keyframes gradientMove{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+
+.menu-container{
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(15px);
+  border-radius: 25px;
+  padding: 30px;
+  width: min(900px, 95%);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+  animation: fadeIn 1.5s ease-in-out;
+}
+
+@keyframes fadeIn{
+  from {opacity:0; transform: scale(0.8);}
+  to {opacity:1; transform: scale(1);}
+}
+
+h1{
+  text-align:center;
+  font-size:2.4rem;
+  margin-bottom:20px;
+  background:linear-gradient(90deg,#ff66b2,#ffde59,#66f7ff);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+.category{margin:25px 0;}
+.category h2{
+  font-size:1.6rem;
+  margin-bottom:15px;
+  color:#fff;
+  background:#ff66b2;
+  display:inline-block;
+  padding:5px 15px;
+  border-radius:12px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.2);
+}
+
+.items{
+  display:grid;
+  grid-template-columns: repeat(auto-fill,minmax(250px,1fr));
+  gap:20px;
+}
+
+.item{
+  background:#fff;
+  color:#333;
+  padding:20px;
+  border-radius:20px;
+  box-shadow:0 10px 20px rgba(0,0,0,0.15);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor:pointer;
+  text-align:center;
+}
+.item:hover{
+  transform: rotate(-2deg) scale(1.05);
+  box-shadow:0 12px 25px rgba(255,102,178,0.4);
+}
+.item h3{font-size:1.2rem; margin-bottom:8px; color:#ff66b2;}
+.item p{font-size:0.9rem;color:#666;margin-bottom:12px;}
+.price{color:#ff9900; font-weight:bold; display:block; margin-bottom:12px;}
+.add-btn{
+  background:#ff66b2;color:white;border:none;padding:8px 15px;border-radius:10px;cursor:pointer;font-weight:bold;font-size:0.95rem;
+}
+.add-btn:hover{background:#ff4081;}
+
+.cart-counter{
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  background:#ff66b2;
+  color:#fff;
+  padding:8px 14px;
+  border-radius:50px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.3);
+  font-weight:bold;
+  font-size:1rem;
+  z-index:100;
+  transition: transform 0.3s ease;
+}
+.cart-counter.bump{transform:scale(1.2);}
+
+/* دکمه پرداخت کوچک */
+.checkout-btn-small{
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  background:#ff66b2;
+  padding:10px 16px;
+  border-radius:25px;
+  border:none;
+  color:#fff;
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow:0 5px 15px rgba(0,0,0,0.3);
+  transition: transform 0.2s ease;
+}
+.checkout-btn-small:hover{transform:scale(1.1);}
+
+/* مودال نرم */
+.modal-backdrop{
+  position: fixed;
+  inset:0;
+  display: none;
+  align-items:center;
+  justify-content:center;
+  background: rgba(0,0,0,0.6);
+  z-index:1000;
+}
+.modal{
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(12px);
+  border-radius:20px;
+  padding:20px;
+  width:min(400px,90%);
+  max-height:80%;
+  overflow:auto;
+  box-shadow:0 10px 25px rgba(0,0,0,0.4);
+  transform: scale(0.7) translateY(-50px);
+  opacity:0;
+  transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55), opacity 0.5s ease;
+}
+.modal.show{transform: scale(1) translateY(0); opacity:1;}
+
+.modal h2{margin-bottom:15px;color:#fff;}
+.cart-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background: rgba(255,255,255,0.08);
+  padding:6px 10px;
+  border-radius:12px;
+  margin-bottom:8px;
+}
+.cart-item .details{flex:1; min-width:0;}
+.cart-item .title{font-size:0.95rem;margin-bottom:4px;}
+.icon-btn{background:transparent;border:none;color:#fff;font-size:16px;cursor:pointer;padding:4px;border-radius:8px;}
+.icon-btn:focus{outline:2px solid #fff;}
+.total{display:flex;justify-content:space-between;font-weight:700;font-size:1rem;margin-top:8px;}
+.close-btn{position:absolute;top:12px;left:12px;background:#ff4081;color:#fff;border:none;padding:6px 10px;border-radius:12px;cursor:pointer;}
+
+@media(max-width:850px){.items{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));}}
+</style>
+</head>
+<body>
+
+<div class="cart-counter" id="cartCounter">🛒 سفارش: 0</div>
+
+<div class="menu-container">
+<h1>🌈 منوی کارتونی کافه "رویای مهتاب" ☕</h1>
+
+<div class="category">
+<h2>نوشیدنی‌های رنگین‌کمانی ✨</h2>
+<div class="items">
+  <div class="item">
+    <h3>قهوه شاداب‌رنگ</h3>
+    <p>قهوه‌ای پرانرژی با خامه رنگین‌کمانی</p>
+    <span class="price">۸۵,۰۰۰ تومان</span>
+    <button class="add-btn" onclick="addToCart('قهوه شاداب‌رنگ',85000)">افزودن</button>
+  </div>
+  <div class="item">
+    <h3>لیموناد پری دریایی</h3>
+    <p>لیموناد آبی با افکت درخشان جادویی</p>
+    <span class="price">۷۵,۰۰۰ تومان</span>
+    <button class="add-btn" onclick="addToCart('لیموناد پری دریایی',75000)">افزودن</button>
+  </div>
+  <div class="item">
+    <h3>میلک‌شیک یونیکورن</h3>
+    <p>میلک‌شیکی از ابرها با درخشش ستاره‌ای</p>
+    <span class="price">۹۵,۰۰۰ تومان</span>
+    <button class="add-btn" onclick="addToCart('میلک‌شیک یونیکورن',95000)">افزودن</button>
+  </div>
+</div>
+</div>
+
+<div class="category">
+<h2>دسرهای جادویی 🍰</h2>
+<div class="items">
+  <div class="item">
+    <h3>پاناکوتای رنگین‌کمان</h3>
+    <p>پاناکوتا با لایه‌های ژله شیشه‌ای</p>
+    <span class="price">۱۲۰,۰۰۰ تومان</span>
+    <button class="add-btn" onclick="addToCart('پاناکوتای رنگین‌کمان',120000)">افزودن</button>
+  </div>
+  <div class="item">
+    <h3>کاپ‌کیک بوسه ستاره</h3>
+    <p>کاپ‌کیکی نرم با خامه صورتی کهکشانی</p>
+    <span class="price">۱۱۰,۰۰۰ تومان</span>
+    <button class="add-btn" onclick="addToCart('کاپ‌کیک بوسه ستاره',110000)">افزودن</button>
+  </div>
+  <div class="item">
+    <h3>ماکارون جادوی پری</h3>
+    <p>ماکارونی از دنیای افسانه‌ها با طعم ابر</p>
+    <span class="price">۱۳۰,۰۰۰ تومان</span>
+    <button class="add-btn" onclick="addToCart('ماکارون جادوی پری',130000)">افزودن</button>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- دکمه پرداخت کوچک -->
+<button class="checkout-btn-small" id="checkoutSmallBtn">🛒 سبد خرید</button>
+
+<!-- مودال سبد خرید -->
+<div class="modal-backdrop" id="cartModalBackdrop">
+  <div class="modal" id="cartModal">
+    <button class="close-btn" id="closeModalBtn">✕</button>
+    <h2>🛒 سبد خرید</h2>
+    <div class="cart-list" id="cartList">
+      <div style="text-align:center;color:#ddd">سبد شما خالی است</div>
+    </div>
+    <div class="total"><span>جمع کل:</span><span id="totalPrice">۰ تومان</span></div>
+  </div>
+</div>
+
+<script>
+let cart = [];
+const cartCounter = document.getElementById('cartCounter');
+const cartList = document.getElementById('cartList');
+const totalPriceEl = document.getElementById('totalPrice');
+const checkoutSmallBtn = document.getElementById('checkoutSmallBtn');
+const cartModalBackdrop = document.getElementById('cartModalBackdrop');
+const cartModal = document.getElementById('cartModal');
+const closeModalBtn = document.getElementById('closeModalBtn');
+
+function addToCart(title, price){
+  cart.push({title, price});
+  cartCounter.textContent = `🛒 سفارش: ${cart.length}`;
+  cartCounter.classList.add("bump");
+  setTimeout(()=>cartCounter.classList.remove("bump"),300);
+}
+
+// نمایش سبد خرید
+function renderCart(){
+  if(cart.length === 0){
+    cartList.innerHTML = '<div style="text-align:center;color:#ddd">سبد شما خالی است</div>';
+    totalPriceEl.textContent = '۰ تومان';
+    return;
+  }
+  cartList.innerHTML='';
+  let total = 0;
+  cart.forEach((item,index)=>{
+    total += item.price;
+    const row = document.createElement('div');
+    row.className='cart-item';
+    row.innerHTML = `<div class="details"><div class="title">${item.title}</div></div>
+    <div class="qty">
+      <button class="icon-btn del">✕</button>
+    </div>`;
+    row.querySelector('.del').addEventListener('click',()=>{ cart.splice(index,1); renderCart(); cartCounter.textContent = `🛒 سفارش: ${cart.length}`; });
+    cartList.appendChild(row);
+  });
+  totalPriceEl.textContent = total.toLocaleString('fa-IR') + ' تومان';
+}
+
+// باز شدن مودال نرم
+checkoutSmallBtn.addEventListener('click', ()=>{
+  renderCart();
+  cartModalBackdrop.style.display='flex';
+  setTimeout(()=>cartModal.classList.add('show'),10);
+});
+
+// بستن مودال
+closeModalBtn.addEventListener('click', ()=>{
+  cartModal.classList.remove('show');
+  setTimeout(()=>cartModalBackdrop.style.display='none',500);
+});
+</script>
+
+</body>
+</html>
